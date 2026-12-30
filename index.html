@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>店家 LINE 記帳入口</title>
+<style>body{font:16px/1.6 Arial,"Microsoft JhengHei",sans-serif;background:#eef5f0;color:#17332c;padding:24px}main{max-width:480px;margin:auto;background:white;padding:20px;border-radius:12px}button{font:inherit;padding:10px;background:#126849;color:white;border:0;border-radius:8px}</style>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head><body><main><h1>店家記帳入口</h1><p id="status">正在開啟 LINE…</p><button id="retry" hidden>重新開啟</button></main>
+<script>
+// 部署前填入自己的 LIFF ID 與 GAS 網頁應用程式 /exec 網址。
+const LIFF_ID='YOUR_LIFF_ID';
+const GAS_URL='https://script.google.com/macros/s/AKfycbxsCKG5-7uOKzqYB9HmgBhtFwRIbPr0ZIMC8YxO5Ad5xS-mE1dV526Y1mBKfBCMOeUH/exec';
+async function openApp(){
+  const status=document.getElementById('status'),retry=document.getElementById('retry');
+  retry.hidden=true;
+  try{
+    if(LIFF_ID==='YOUR_LIFF_ID'||!GAS_URL.startsWith('https://script.google.com/macros/s/'))throw Error('請先完成入口設定。');
+    await liff.init({liffId:LIFF_ID,withLoginOnExternalBrowser:true});
+    if(!liff.isLoggedIn()){liff.login();return}
+    const token=liff.getIDToken();if(!token)throw Error('請在 LINE Login 設定 openid 範圍並重新登入。');
+    const invite=new URLSearchParams(location.search).get('invite')||'';
+    const fragment=new URLSearchParams({token:token,invite:invite});
+    status.textContent='正在前往記帳頁…';
+    location.replace(GAS_URL+'#'+fragment.toString());
+  }catch(e){status.textContent=e.message||String(e);retry.hidden=false}
+}
+document.getElementById('retry').onclick=openApp;openApp();
+</script></body></html>
