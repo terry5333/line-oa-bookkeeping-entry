@@ -16,8 +16,9 @@ async function openApp(){
     await liff.init({liffId:LIFF_ID,withLoginOnExternalBrowser:true});
     if(!liff.isLoggedIn()){liff.login();return}
     const token=liff.getIDToken();if(!token)throw Error('請在 LINE Login 設定 openid 範圍並重新登入。');
-    const invite=new URLSearchParams(location.search).get('invite')||'';
-    const fragment=new URLSearchParams({token:token,invite:invite});
+    const query=new URLSearchParams(location.search);
+    const invite=query.get('invite')||'',view=query.get('view')==='report'?'report':'entry';
+    const fragment=new URLSearchParams({token:token,invite:invite,view:view});
     status.textContent='正在前往記帳頁…';
     location.replace(GAS_URL+'#'+fragment.toString());
   }catch(e){status.textContent=e.message||String(e);retry.hidden=false}
