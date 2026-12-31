@@ -3,25 +3,37 @@
 <title>店家 LINE 記帳入口</title>
 <style>body{font:16px/1.6 Arial,"Microsoft JhengHei",sans-serif;background:#eef5f0;color:#17332c;padding:24px}main{max-width:480px;margin:auto;background:white;padding:20px;border-radius:12px}button{font:inherit;padding:10px;background:#126849;color:white;border:0;border-radius:8px}</style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-</head><body><main><h1>店家記帳入口</h1><p id="status">正在開啟 LINE…</p><button id="retry" hidden>重新開啟</button></main>
+</head><body><main><h1>店家記帳入口</h1><p id="status">正在開啟 LINE…</p><button id="locate" hidden>取得定位並開啟打卡</button><button id="retry" hidden>重新開啟</button></main>
 <script>
 // 部署前填入自己的 LIFF ID 與 GAS 網頁應用程式 /exec 網址。
 const LIFF_ID='2013498260-1WImVnLU';
 const GAS_URL='https://script.google.com/macros/s/AKfycbxsCKG5-7uOKzqYB9HmgBhtFwRIbPr0ZIMC8YxO5Ad5xS-mE1dV526Y1mBKfBCMOeUH/exec';
 async function openApp(){
   const status=document.getElementById('status'),retry=document.getElementById('retry');
-  retry.hidden=true;
+  retry.hidden=true;document.getElementById('locate').hidden=true;document.getElementById('locate').disabled=false;
   try{
     if(LIFF_ID==='YOUR_LIFF_ID'||!GAS_URL.startsWith('https://script.google.com/macros/s/'))throw Error('請先完成入口設定。');
     await liff.init({liffId:LIFF_ID,withLoginOnExternalBrowser:true});
     if(!liff.isLoggedIn()){liff.login();return}
     const token=liff.getIDToken();if(!token)throw Error('請在 LINE Login 設定 openid 範圍並重新登入。');
     const query=new URLSearchParams(location.search);
-    const invite=query.get('invite')||'',requested=query.get('view'),view=['report','admin'].includes(requested)?requested:'entry';
+    const invite=query.get('invite')||'',requested=query.get('view'),view=['report','admin','staff','attendance','attendanceReport'].includes(requested)?requested:'entry';
     const fragment=new URLSearchParams({token:token,invite:invite,view:view});
+    if(view==='attendance'){
+      status.textContent='打卡需要取得目前位置。請按下方按鈕允許定位。';
+      const locate=document.getElementById('locate');locate.hidden=false;
+      const pos=await new Promise((resolve,reject)=>{locate.onclick=()=>{
+        locate.disabled=true;
+        if(!navigator.geolocation){reject(Error('此裝置無法取得定位。'));return}
+        navigator.geolocation.getCurrentPosition(resolve,()=>reject(Error('無法取得定位，請確認 LINE 定位權限後重試。')),
+          {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+      }});
+      fragment.set('lat',pos.coords.latitude);fragment.set('lng',pos.coords.longitude);fragment.set('accuracy',pos.coords.accuracy);
+    }
     status.textContent='正在前往記帳頁…';
     location.replace(GAS_URL+'#'+fragment.toString());
   }catch(e){status.textContent=e.message||String(e);retry.hidden=false}
 }
 document.getElementById('retry').onclick=openApp;openApp();
 </script></body></html>
+
