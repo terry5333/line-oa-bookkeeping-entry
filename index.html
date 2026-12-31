@@ -1,9 +1,48 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>店家 LINE 記帳入口</title>
-<style>body{font:16px/1.6 Arial,"Microsoft JhengHei",sans-serif;background:#eef5f0;color:#17332c;padding:24px}main{max-width:480px;margin:auto;background:white;padding:20px;border-radius:12px}button{font:inherit;padding:10px;background:#126849;color:white;border:0;border-radius:8px}</style>
+<style>
+:root{color-scheme:light;--forest:#194c3c;--ink:#183c31;--muted:#567066;--gold:#ad8245;--paper:#f8f4e9}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 12% 8%,#e1e9d8 0,transparent 43%),radial-gradient(ellipse at 90% 90%,#e7e2cf 0,transparent 42%),#f2eee3;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px}
+main{width:min(100%,440px);overflow:hidden;border:1px solid #d7d9c8;border-radius:28px;background:var(--paper);box-shadow:0 18px 55px #253f3022,0 3px 9px #253f3012;text-align:center}
+.hero{position:relative;overflow:hidden;background:linear-gradient(145deg,#123b2f,#245b45);color:#fff9e9;padding:30px 24px 27px}
+.hero:before,.hero:after{content:"";position:absolute;pointer-events:none;border:1px solid #e9c88830;border-radius:50%;width:220px;height:220px}
+.hero:before{top:-145px;left:-94px}.hero:after{right:-145px;bottom:-140px}
+.brand{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;color:#ecd19b;font-size:12px;font-weight:650;letter-spacing:.13em}
+.brand:before,.brand:after{content:"";width:22px;height:1px;background:#d3ae70}
+.emblem{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:19px auto 12px;border:1px solid #e8c98888;border-radius:24px;background:#ffffff0b}
+.emblem svg{width:48px;height:48px;stroke:#f1d299;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1{position:relative;font-size:clamp(26px,7vw,34px);line-height:1.25;letter-spacing:.04em;margin:0;font-weight:750}
+.content{padding:25px 24px 24px}
+.statusbox{display:flex;align-items:center;justify-content:center;gap:11px;min-height:52px;padding:11px 14px;border:1px solid #d9dfcf;border-radius:15px;background:#edf1e6}
+.spinner{width:19px;height:19px;flex:none;border:2px solid #b9cbb7;border-top-color:var(--forest);border-radius:50%;animation:turn .9s linear infinite}
+#status{margin:0;font-size:15px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.note{margin:15px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+button{width:100%;font:inherit;font-weight:700;min-height:48px;margin-top:12px;padding:10px 16px;border:0;border-radius:13px;background:var(--forest);color:white;cursor:pointer}
+button:focus-visible{outline:3px solid #b78d50;outline-offset:3px}
+[hidden]{display:none!important}
+main:has(button:not([hidden])) .spinner{animation:none;border-color:#789681}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-</head><body><main><h1>店家記帳入口</h1><p id="status">正在開啟 LINE…</p><button id="locate" hidden>取得定位並開啟打卡</button><button id="retry" hidden>重新開啟</button></main>
+</head><body><main>
+  <header class="hero">
+    <div class="brand">金山隆蒜味肉羹</div>
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M7 25h34c-1.5 9-7 14-17 14S8.5 34 7 25Z"/><path d="M5 25h38M17 42h14M16 19c-4-5 5-7 1-12M24 19c-4-5 5-7 1-13M32 19c-4-5 5-7 1-12"/></svg>
+    </div>
+    <h1>店家每日記帳</h1>
+  </header>
+  <section class="content" aria-label="開啟狀態">
+    <div class="statusbox"><span class="spinner" aria-hidden="true"></span><p id="status" role="status" aria-live="polite">正在開啟 LINE…</p></div>
+    <button id="locate" hidden>取得定位並開啟打卡</button>
+    <button id="retry" hidden>重新開啟</button>
+    <p class="note">請稍候，系統將為你開啟店家服務。</p>
+  </section>
+</main>
 <script>
 // 部署前填入自己的 LIFF ID 與 GAS 網頁應用程式 /exec 網址。
 const LIFF_ID='2013498260-1WImVnLU';
