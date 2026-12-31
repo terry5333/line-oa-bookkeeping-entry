@@ -56,7 +56,7 @@ async function openApp(){
     if(!liff.isLoggedIn()){liff.login();return}
     const token=liff.getIDToken();if(!token)throw Error('請在 LINE Login 設定 openid 範圍並重新登入。');
     const query=new URLSearchParams(location.search);
-    const invite=query.get('invite')||'',requested=query.get('view'),view=['report','admin','staff','attendance','attendanceReport'].includes(requested)?requested:'entry';
+    const invite=query.get('invite')||'',requested=query.get('view'),view=['report','admin','staff','attendance','attendanceReport','correction'].includes(requested)?requested:'entry';
     const fragment=new URLSearchParams({token:token,invite:invite,view:view});
     if(view==='attendance'){
       status.textContent='打卡需要取得目前位置。請按下方按鈕允許定位。';
