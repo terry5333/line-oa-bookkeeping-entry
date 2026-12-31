@@ -44,9 +44,10 @@ main:has(button:not([hidden])) .spinner{animation:none;border-color:#789681}
   </section>
 </main>
 <script>
-// 部署前填入自己的 LIFF ID 與 GAS 網頁應用程式 /exec 網址。
+// GAS 記帳入口與 POS 入口各自部署後，將 POS_APP_URL 填成 POS 網址。
 const LIFF_ID='2013498260-1WImVnLU';
 const GAS_URL='https://script.google.com/macros/s/AKfycbxsCKG5-7uOKzqYB9HmgBhtFwRIbPr0ZIMC8YxO5Ad5xS-mE1dV526Y1mBKfBCMOeUH/exec';
+const POS_APP_URL='YOUR_POS_APP_URL';
 async function openApp(){
   const status=document.getElementById('status'),retry=document.getElementById('retry');
   retry.hidden=true;document.getElementById('locate').hidden=true;document.getElementById('locate').disabled=false;
@@ -56,6 +57,15 @@ async function openApp(){
     if(!liff.isLoggedIn()){liff.login();return}
     const token=liff.getIDToken();if(!token)throw Error('請在 LINE Login 設定 openid 範圍並重新登入。');
     const query=new URLSearchParams(location.search);
+    if(query.get('app')==='pos'){
+      if(!POS_APP_URL.startsWith('https://'))throw Error('POS 網址尚未設定。');
+      const params=new URLSearchParams();
+      if(query.get('mode'))params.set('mode',query.get('mode'));
+      if(query.get('table'))params.set('table',query.get('table'));
+      status.textContent='正在開啟點餐服務…';
+      location.replace(POS_APP_URL.replace(/\/$/,'')+'/?'+params.toString()+'#'+new URLSearchParams({id_token:token}).toString());
+      return;
+    }
     const invite=query.get('invite')||'',requested=query.get('view'),view=['report','admin','staff','attendance','attendanceReport','correction'].includes(requested)?requested:'entry';
     const fragment=new URLSearchParams({token:token,invite:invite,view:view});
     if(view==='attendance'){
